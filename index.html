@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexDZ — Analyse Juridique &amp; Législations Configurables</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --border: #d5d9df;
+      --border-strong: #9ca3af;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --ink-subtle: #6b7280;
+      --accent: #162a45;
+      --accent-hover: #0f1d30;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+    .card { background: var(--surface); border: 1px solid var(--border); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 14px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      cursor: pointer; transition: background-color 0.12s, border-color 0.12s; white-space: nowrap;
+    }
+    .btn:hover { background: #f3f4f6; border-color: var(--ink); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 4px 10px; font-size: 11px; }
+    .btn-danger { color: #991b1b; border-color: #dc2626; background: #ffffff; }
+    .btn-danger:hover { background: #fef2f2; }
+
+    .field {
+      width: 100%; padding: 7px 10px; font-size: 13px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      outline: none; transition: border-color 0.12s;
+    }
+    .field:focus { border-color: var(--accent); }
+    .field-label {
+      display: block; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 5px;
+    }
+
+    .main-tab {
+      padding: 12px 18px; font-size: 13px; font-weight: 600; color: var(--ink-muted);
+      border-bottom: 2px solid transparent; cursor: pointer; background: transparent; white-space: nowrap;
+    }
+    .main-tab:hover { color: var(--ink); }
+    .main-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .sub-tab {
+      padding: 7px 14px; font-size: 12px; font-weight: 600; color: var(--ink-muted);
+      border: 1px solid transparent; border-bottom: 1px solid var(--border);
+      background: transparent; cursor: pointer; margin-bottom: -1px; white-space: nowrap;
+    }
+    .sub-tab:hover { color: var(--ink); }
+    .sub-tab.active { color: var(--ink); background: var(--surface); border-color: var(--border); border-bottom-color: var(--surface); }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      border: 1px solid; white-space: nowrap;
+    }
+    .tag-Critique { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+    .tag-Élevé    { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
+    .tag-Modéré   { background: #fefce8; color: #854d0e; border-color: #fde047; }
+    .tag-Faible   { background: #f0fdf4; color: #166534; border-color: #86efac; }
+    .tag-neutral  { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+    .tag-jur      { background: #eff6ff; color: #1e3a5f; border-color: #93c5fd; }
+
+    .status-dot { display: inline-block; width: 9px; height: 9px; flex-shrink: 0; }
+    .dot-green { background: #15803d; }
+    .dot-amber { background: #b45309; }
+    .dot-red   { background: #b91c1c; }
+
+    .mask-pill {
+      display: inline-block; background: #f3f4f6; color: #162a45; border: 1px solid #9ca3af;
+      padding: 0 4px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 11px; font-weight: 600;
+    }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table th {
+      text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.03em; color: var(--ink-muted); background: var(--surface-alt);
+      padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .data-table td { padding: 9px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #f9fafb; }
+
+    .json-key  { color: #93c5fd; }
+    .json-str  { color: #86efac; }
+    .json-num  { color: #fde68a; }
+    .json-bool { color: #f9a8d4; }
+    .json-null { color: #cbd5e1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="bg-white border-b border-[#d5d9df] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 h-14">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-7 h-7 bg-[#162a45] text-white flex items-center justify-center font-bold text-xs shrink-0">§</div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm tracking-tight text-[#111827] leading-none">LexDZ</div>
+          <div class="text-[11px] text-[#6b7280] leading-tight mt-0.5 hidden sm:block">Analyse juridique multi-législations</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center h-full overflow-x-auto" aria-label="Navigation principale">
+        <button data-main-tab="analyze" class="main-tab active h-full">Nouvelle analyse</button>
+        <button data-main-tab="results" class="main-tab h-full">
+          Résultat &amp; Risques
+          <span id="nav-badge-risks" class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-[#f3f4f6] text-[#111827] border border-[#d1d5db]">0</span>
+        </button>
+        <button data-main-tab="admin" class="main-tab h-full">Administration</button>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-2 shrink-0 cursor-pointer" id="header-api-trigger" title="Ouvrir le moniteur des législations & API">
+        <span id="header-api-dot" class="status-dot dot-amber"></span>
+        <span id="header-api-label" class="text-[11px] font-medium text-[#4b5563]">Législations API</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bg-[#f9fafb] border-b border-[#e5e7eb]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-3 text-[11px] text-[#4b5563]">
+      <span>Outil d'aide à la décision : la pré-analyse locale ne remplace pas la validation ni la signature d'un avocat habilité.</span>
+      <span class="hidden sm:inline mono text-[#6b7280]">Réf. <span id="header-ref-date">2026-12-21</span> · Moteur local</span>
+    </div>
+  </div>
+
+  <!-- Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ================================================================= -->
+    <!-- VIEW 1: NOUVELLE ANALYSE                                          -->
+    <!-- ================================================================= -->
+    <section id="view-analyze" class="space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-[#111827] tracking-tight">Nouvelle analyse de contrat</h1>
+          <p class="text-[13px] text-[#4b5563] mt-1">Le droit applicable sélectionne automatiquement les règles et le connecteur API configurés dans l'Administration.</p>
+        </div>
+        <select id="preset-select" class="field w-auto text-xs py-1.5 pr-7" aria-label="Charger un exemple">
+          <option value="">Charger un exemple fictif...</option>
+          <option value="jv">Exemple 1 — Pacte d'actionnaires (Algérie / Droit étranger)</option>
+          <option value="epc">Exemple 2 — Marché public / Sous-traitance EPC (Algérie)</option>
+          <option value="fr">Exemple 3 — Contrat de prestation SaaS (Droit français / RGPD)</option>
+          <option value="clear">Effacer le texte</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 space-y-5">
+          <div class="card p-5 space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#111827] pb-2 border-b border-[#e5e7eb]">Paramètres du dossier</h2>
+
+            <div>
+              <label class="field-label" for="sel-client">Client représenté</label>
+              <select id="sel-client" class="field"></select>
+            </div>
+
+            <div>
+              <label class="field-label" for="sel-profile">Profil contractuel</label>
+              <select id="sel-profile" class="field"></select>
+            </div>
+
+            <div>
+              <label class="field-label" for="sel-contract-type">Type de contrat</label>
+              <select id="sel-contract-type" class="field"></select>
+            </div>
+
+            <!-- Dynamic Legislation Selector linked to Admin -->
+            <div class="pt-2 border-t border-[#e5e7eb] space-y-2.5">
+              <div>
+                <label class="field-label" for="sel-law">Droit applicable (depuis Admin)</label>
+                <select id="sel-law" class="field"></select>
+                <div id="sel-law-api-hint" class="mt-1.5 text-[11px] text-[#4b5563] flex items-center gap-1.5"></div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
+                <input id="chk-cross-dz" type="checkbox" checked />
+                Croiser avec l'ordre public algérien (DZ)
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="inp-date">Date de réf.</label>
+                <input id="inp-date" type="date" value="2026-12-21" class="field" />
+              </div>
+              <div>
+                <label class="field-label" for="sel-sector">Secteur 51/49%</label>
+                <select id="sel-sector" class="field">
+                  <option value="oui">Oui</option>
+                  <option value="non">Non</option>
+                  <option value="verif">À vérifier</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="sel-lang">Langue prévalente</label>
+              <select id="sel-lang" class="field">
+                <option value="Français">Français</option>
+                <option value="Arabe">Arabe</option>
+                <option value="Anglais">Anglais</option>
+                <option value="Bilingue (Français / Anglais)">Bilingue (Français / Anglais)</option>
+                <option value="Bilingue (Arabe / Français)">Bilingue (Arabe / Français)</option>
+              </select>
+            </div>
+
+            <div class="pt-2 border-t border-[#e5e7eb]">
+              <button type="button" id="btn-go-admin-leg" class="text-[11px] font-semibold text-[#162a45] hover:underline cursor-pointer">
+                + Configurer une législation ou une API (ex: Légifrance)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col">
+          <div class="card p-5 flex-1 flex flex-col space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#e5e7eb]">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-[#111827]">Texte du contrat ou document source</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="sel-template" class="field w-auto text-xs py-1 px-2" aria-label="Insérer un template">
+                  <option value="">Insérer un template...</option>
+                </select>
+                <label class="btn btn-sm cursor-pointer">
+                  Importer .txt / .md
+                  <input id="inp-file" type="file" accept=".txt,.md,.json" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <textarea id="inp-text" class="field mono flex-1 min-h-[360px] leading-relaxed text-[12px]" placeholder="Collez ici le texte du contrat à analyser..."></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#e5e7eb]">
+              <div class="text-xs text-[#6b7280] flex items-center gap-3">
+                <span id="stat-chars">0 caractères</span>
+                <span>·</span>
+                <span id="stat-clauses">0 article(s)</span>
+                <span>·</span>
+                <span id="stat-rules-scope" class="text-[#162a45] font-medium">0 règle(s) applicable(s)</span>
+              </div>
+              <button id="btn-analyze" class="btn btn-primary px-5 py-2.5">
+                Anonymiser et analyser
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 2: RÉSULTAT & RISQUES                                        -->
+    <!-- ================================================================= -->
+    <section id="view-results" class="hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-[#111827] tracking-tight">Rapport d'analyse</h1>
+          <p id="res-subtitle" class="text-[13px] text-[#4b5563] mt-0.5">—</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-back-analyze" class="btn btn-sm">Modifier le texte</button>
+          <button id="btn-export-json-top" class="btn btn-primary btn-sm">Exporter JSON</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">Avis global</div>
+          <div id="kpi-decision" class="text-lg font-bold mt-1 text-[#111827]">—</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">Score de risque</div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="kpi-score" class="text-2xl font-bold mono text-[#111827]">0</span>
+            <span class="text-xs text-[#6b7280]">/ 100</span>
+          </div>
+          <div class="w-full h-1 bg-[#e5e7eb] mt-2">
+            <div id="kpi-score-bar" class="h-full bg-[#162a45]" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="card p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">Risques critiques / élevés</div>
+          <div id="kpi-high" class="text-2xl font-bold mono text-[#991b1b] mt-1">0</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">Données masquées</div>
+          <div id="kpi-anon" class="text-2xl font-bold mono text-[#162a45] mt-1">0</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center border-b border-[#d5d9df] overflow-x-auto">
+          <button data-res-tab="risks" class="sub-tab active">Synthèse &amp; Risques</button>
+          <button data-res-tab="anon" class="sub-tab">Texte anonymisé &amp; Conformité</button>
+          <button data-res-tab="json" class="sub-tab">Export JSON strict</button>
+        </div>
+
+        <!-- Sub-tab: Risks -->
+        <div id="res-panel-risks" class="card border-t-0 p-5 space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#111827]">Résumé exécutif</h3>
+              <p id="res-summary" class="text-[13px] text-[#374151] leading-relaxed"></p>
+            </div>
+            <div class="lg:col-span-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#111827] mb-2">Répartition par gravité</h3>
+              <div class="relative h-44">
+                <canvas id="chart-risks"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#e5e7eb]">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#111827]">Matrice des risques &amp; requêtes API générées</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="filter-q" type="text" placeholder="Rechercher..." class="field py-1 px-2.5 text-xs w-40" />
+              <select id="filter-jur" class="field py-1 px-2 text-xs w-auto">
+                <option value="ALL">Toutes législations</option>
+              </select>
+              <select id="filter-sev" class="field py-1 px-2 text-xs w-auto">
+                <option value="ALL">Toutes gravités</option>
+                <option value="Critique">Critique</option>
+                <option value="Élevé">Élevé</option>
+                <option value="Modéré">Modéré</option>
+                <option value="Faible">Faible</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="risks-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Sub-tab: Anonymized & Compliance -->
+        <div id="res-panel-anon" class="hidden card border-t-0 p-5 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="border border-[#e5e7eb] bg-[#f9fafb] p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#111827] mb-1">RGPD (UE)</div>
+              <p id="comp-rgpd" class="text-xs text-[#4b5563] leading-relaxed"></p>
+            </div>
+            <div class="border border-[#e5e7eb] bg-[#f9fafb] p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#111827] mb-1">Loi 18-07 (Algérie / ANPDP)</div>
+              <p id="comp-1807" class="text-xs text-[#4b5563] leading-relaxed"></p>
+            </div>
+            <div class="border border-[#fde047] bg-[#fefce8] p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#854d0e] mb-1">Clause de langue prévalente</div>
+              <p id="comp-lang" class="text-xs text-[#713f12] leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#111827]">Texte anonymisé</h3>
+                <button id="btn-copy-anon" class="btn btn-sm">Copier</button>
+              </div>
+              <div id="anon-preview" class="border border-[#d5d9df] bg-[#f9fafb] p-4 mono text-xs leading-relaxed whitespace-pre-wrap max-h-[420px] overflow-y-auto"></div>
+            </div>
+            <div class="lg:col-span-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#111827]">Masquer un terme manuellement</h3>
+              <div class="space-y-2">
+                <input id="inp-custom-mask-val" type="text" placeholder="Texte exact (ex: nom société)" class="field text-xs" />
+                <input id="inp-custom-mask-tag" type="text" placeholder="Balise (ex: [CLIENT_A])" class="field text-xs mono" />
+                <button id="btn-add-mask" class="btn btn-sm w-full">Appliquer le masque</button>
+              </div>
+              <div class="pt-2 border-t border-[#e5e7eb]">
+                <h4 class="text-[11px] font-bold uppercase text-[#6b7280] mb-2">Balises détectées</h4>
+                <div class="border border-[#e5e7eb] max-h-[250px] overflow-y-auto">
+                  <table class="data-table">
+                    <thead><tr><th>Balise</th><th>Type</th><th class="text-right">Nb</th></tr></thead>
+                    <tbody id="anon-tags-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab: JSON -->
+        <div id="res-panel-json" class="hidden card border-t-0 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-[#4b5563]">Flux JSON conforme au schéma SaaS — aucune donnée personnelle en clair.</span>
+            <div class="flex gap-2">
+              <button id="btn-copy-json" class="btn btn-sm">Copier JSON</button>
+              <button id="btn-download-json" class="btn btn-primary btn-sm">Télécharger .json</button>
+            </div>
+          </div>
+          <pre id="json-view" class="mono text-xs p-4 bg-[#111827] text-[#e5e7eb] overflow-x-auto max-h-[520px] overflow-y-auto leading-relaxed"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 3: ADMINISTRATION                                            -->
+    <!-- ================================================================= -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div>
+        <h1 class="text-xl font-bold text-[#111827] tracking-tight">Administration du cabinet</h1>
+        <p class="text-[13px] text-[#4b5563] mt-1">Configurez vos législations et leurs connecteurs API (ex. Légifrance, JORADP), puis gérez vos clients, profils, types, templates et règles.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <aside class="lg:col-span-3">
+          <div class="card divide-y divide-[#e5e7eb]">
+            <button data-admin-tab="legislations" class="admin-nav w-full text-left px-4 py-3 text-xs font-semibold bg-[#162a45] text-white cursor-pointer">
+              1. Législations &amp; API
+            </button>
+            <button data-admin-tab="clients" class="admin-nav w-full text-left px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#f9fafb] cursor-pointer">
+              2. Clients
+            </button>
+            <button data-admin-tab="taxonomy" class="admin-nav w-full text-left px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#f9fafb] cursor-pointer">
+              3. Profils &amp; Types de contrats
+            </button>
+            <button data-admin-tab="templates" class="admin-nav w-full text-left px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#f9fafb] cursor-pointer">
+              4. Templates du cabinet
+            </button>
+            <button data-admin-tab="rules" class="admin-nav w-full text-left px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#f9fafb] cursor-pointer">
+              5. Règles d'analyse
+            </button>
+          </div>
+        </aside>
+
+        <div class="lg:col-span-9 space-y-5">
+
+          <!-- ADMIN 1: LEGISLATIONS & API CONNECTORS -->
+          <div id="admin-panel-legislations" class="admin-panel card p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#e5e7eb]">
+              <div>
+                <h2 class="text-sm font-bold text-[#111827]">Législations &amp; connecteurs API</h2>
+                <p class="text-xs text-[#6b7280] mt-0.5">Chaque législation créée ici alimente le menu <strong>Droit applicable</strong>, les <strong>règles filtrées</strong> et les <strong>requêtes HTTP générées</strong>.</p>
+              </div>
+              <button id="btn-test-all-legs" class="btn btn-primary btn-sm">Tester toutes les API</button>
+            </div>
+
+            <div class="border border-[#d5d9df] bg-[#f9fafb] p-3 text-xs text-[#4b5563]">
+              <strong>Sécurité :</strong> Ne saisissez jamais de vrai secret OAuth ou clé API privée dans le navigateur. En production, l'endpoint configuré pointe vers votre backend sécurisé, qui signe les appels vers Légifrance (PISTE) ou votre base indexée JORADP / Banque d'Algérie.
+            </div>
+
+            <div id="admin-legs-list" class="space-y-3"></div>
+
+            <!-- Add new legislation form -->
+            <div class="bg-[#f9fafb] border border-[#d5d9df] p-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#111827]">Ajouter une législation &amp; son API</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input id="leg-code" type="text" placeholder="Code (ex: CH)" class="field text-xs mono uppercase" />
+                <input id="leg-name" type="text" placeholder="Nom (ex: Droit suisse)" class="field text-xs sm:col-span-2" />
+                <select id="leg-lang" class="field text-xs">
+                  <option value="Français">Langue: Français</option>
+                  <option value="Arabe">Langue: Arabe</option>
+                  <option value="Anglais">Langue: Anglais</option>
+                  <option value="Allemand">Langue: Allemand</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input id="leg-api-name" type="text" placeholder="Source API (ex: Fedlex / Légifrance)" class="field text-xs" />
+                <select id="leg-api-method" class="field text-xs mono">
+                  <option value="POST">POST</option>
+                  <option value="GET">GET</option>
+                </select>
+                <select id="leg-api-auth" class="field text-xs sm:col-span-2">
+                  <option value="OAuth2 (côté serveur)">OAuth2 (côté serveur)</option>
+                  <option value="Bearer Token (côté serveur)">Bearer Token (côté serveur)</option>
+                  <option value="Clé API Header (côté serveur)">Clé API Header (côté serveur)</option>
+                  <option value="Aucune (API publique)">Aucune (API publique)</option>
+                </select>
+              </div>
+              <input id="leg-api-url" type="text" placeholder="Endpoint API (ex: https://api.piste.gouv.fr/dila/legifrance/lf-engine-app/search)" class="field text-xs mono" />
+              <textarea id="leg-api-tpl" rows="2" placeholder='Modèle de requête avec {{QUERY}} (ex: {"recherche":{"terme":"{{QUERY}}"}})' class="field text-xs mono"></textarea>
+              <div class="flex justify-end">
+                <button id="btn-add-leg" class="btn btn-primary btn-sm">Enregistrer la législation</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADMIN 2: CLIENTS -->
+          <div id="admin-panel-clients" class="admin-panel hidden card p-5 space-y-4">
+            <div class="pb-3 border-b border-[#e5e7eb]">
+              <h2 class="text-sm font-bold text-[#111827]">Gestion des clients</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#f9fafb] border border-[#e5e7eb] p-3">
+              <input id="cli-name" type="text" placeholder="Nom du client" class="field text-xs sm:col-span-4" />
+              <input id="cli-sector" type="text" placeholder="Secteur" class="field text-xs sm:col-span-3" />
+              <select id="cli-default-profile" class="field text-xs sm:col-span-3"></select>
+              <button id="btn-add-client" class="btn btn-primary btn-sm sm:col-span-2">Ajouter</button>
+            </div>
+            <div class="border border-[#e5e7eb] overflow-x-auto">
+              <table class="data-table">
+                <thead><tr><th>Client</th><th>Secteur</th><th>Profil par défaut</th><th class="text-right">Action</th></tr></thead>
+                <tbody id="admin-clients-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ADMIN 3: PROFILS & TYPES -->
+          <div id="admin-panel-taxonomy" class="admin-panel hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="card p-5 space-y-4">
+              <h2 class="text-sm font-bold text-[#111827] pb-2 border-b border-[#e5e7eb]">Profils contractuels</h2>
+              <div class="flex gap-2">
+                <input id="prof-name" type="text" placeholder="Ex: Bailleur commercial" class="field text-xs" />
+                <button id="btn-add-profile" class="btn btn-primary btn-sm shrink-0">Ajouter</button>
+              </div>
+              <div class="border border-[#e5e7eb]"><table class="data-table"><tbody id="admin-profiles-tbody"></tbody></table></div>
+            </div>
+            <div class="card p-5 space-y-4">
+              <h2 class="text-sm font-bold text-[#111827] pb-2 border-b border-[#e5e7eb]">Types de contrats</h2>
+              <div class="flex gap-2">
+                <input id="ctype-name" type="text" placeholder="Ex: Contrat de franchise" class="field text-xs" />
+                <button id="btn-add-ctype" class="btn btn-primary btn-sm shrink-0">Ajouter</button>
+              </div>
+              <div class="border border-[#e5e7eb]"><table class="data-table"><tbody id="admin-ctypes-tbody"></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- ADMIN 4: TEMPLATES -->
+          <div id="admin-panel-templates" class="admin-panel hidden card p-5 space-y-4">
+            <div class="pb-3 border-b border-[#e5e7eb]">
+              <h2 class="text-sm font-bold text-[#111827]">Templates du cabinet</h2>
+            </div>
+            <div class="bg-[#f9fafb] border border-[#e5e7eb] p-3 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="tpl-name" type="text" placeholder="Nom du template" class="field text-xs" />
+                <select id="tpl-type" class="field text-xs"></select>
+              </div>
+              <textarea id="tpl-body" rows="4" placeholder="Texte du template..." class="field mono text-xs"></textarea>
+              <div class="flex justify-end">
+                <button id="btn-add-template" class="btn btn-primary btn-sm">Enregistrer le template</button>
+              </div>
+            </div>
+            <div id="admin-templates-list" class="space-y-2"></div>
+          </div>
+
+          <!-- ADMIN 5: RULES LINKED TO LEGISLATIONS -->
+          <div id="admin-panel-rules" class="admin-panel hidden card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e5e7eb]">
+              <div>
+                <h2 class="text-sm font-bold text-[#111827]">Règles d'analyse (liées aux législations)</h2>
+                <p class="text-xs text-[#6b7280] mt-0.5">Chaque règle est rattachée à une législation (`DZ`, `FR`, `INT`…) et génère le mot-clé envoyé à son API.</p>
+              </div>
+              <button id="btn-reset-rules" class="btn btn-sm">Réinitialiser</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#f9fafb] border border-[#e5e7eb] p-3">
+              <select id="rule-leg" class="field text-xs sm:col-span-2"></select>
+              <input id="rule-title" type="text" placeholder="Intitulé de la règle" class="field text-xs sm:col-span-3" />
+              <input id="rule-pattern" type="text" placeholder="Regex déclencheur" class="field text-xs mono sm:col-span-3" />
+              <input id="rule-query" type="text" placeholder="Mot-clé API" class="field text-xs mono sm:col-span-2" />
+              <select id="rule-sev" class="field text-xs sm:col-span-1">
+                <option>Critique</option><option>Élevé</option><option>Modéré</option><option>Faible</option>
+              </select>
+              <button id="btn-add-rule" class="btn btn-primary btn-sm sm:col-span-1">+</button>
+            </div>
+
+            <div class="border border-[#e5e7eb] overflow-x-auto max-h-[420px] overflow-y-auto">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Actif</th><th>Lég.</th><th>Code</th><th>Règle &amp; requête API</th><th>Gravité</th><th></th></tr>
+                </thead>
+                <tbody id="admin-rules-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast-wrap" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // SEED DATA (LEGISLATIONS ↔ API CONNECTORS ↔ RULES)
+    // =========================================================================
+    const DEFAULT_DATA = {
+      legislations: [
+        {
+          code: 'DZ',
+          name: 'Droit algérien',
+          prevailingLang: 'Arabe',
+          apiName: 'Proxy Cabinet — JORADP / Banque d\'Algérie / ANPDP',
+          apiMethod: 'POST',
+          apiUrl: 'https://api.cabinet.dz/v1/joradp/search',
+          authType: 'Bearer Token (côté serveur)',
+          queryTemplate: '{\n  "juridiction": "DZ",\n  "sources": ["JORADP", "BANQUE_ALGERIE", "ANPDP"],\n  "query": "{{QUERY}}",\n  "date_reference": "{{DATE_REF}}"\n}',
+          status: 200,
+          latency: 148,
+          lastCheck: 'Simulation locale'
+        },
+        {
+          code: 'FR',
+          name: 'Droit français',
+          prevailingLang: 'Français',
+          apiName: 'Légifrance (PISTE — DILA)',
+          apiMethod: 'POST',
+          apiUrl: 'https://api.piste.gouv.fr/dila/legifrance/lf-engine-app/search',
+          authType: 'OAuth2 (côté serveur)',
+          queryTemplate: '{\n  "fond": "CODE_DATE",\n  "recherche": {\n    "champs": [{ "typeChamp": "ALL", "criteres": [{ "valeur": "{{QUERY}}", "operateur": "ET", "typeRecherche": "UN_DES_MOTS" }] }],\n    "pageNumber": 1,\n    "pageSize": 5\n  }\n}',
+          status: 503,
+          latency: 0,
+          lastCheck: 'Clés OAuth requises (backend)'
+        },
+        {
+          code: 'INT',
+          name: 'Arbitrage international (CCI)',
+          prevailingLang: 'Anglais',
+          apiName: 'Base jurisprudence arbitrale',
+          apiMethod: 'GET',
+          apiUrl: 'https://api.cabinet.dz/v1/arbitrage/search?q={{QUERY}}&date={{DATE_REF}}',
+          authType: 'Clé API Header (côté serveur)',
+          queryTemplate: '',
+          status: 429,
+          latency: 620,
+          lastCheck: 'Quota simulé'
+        }
+      ],
+      clients: [
+        { id: 'c1', name: 'Atlas IndTech SPA (Démo)', sector: 'Industrie / Énergie', defaultProfile: 'Actionnaire majoritaire algérien' },
+        { id: 'c2', name: 'Maghreb Energy Corp (Démo)', sector: 'Infrastructures', defaultProfile: "Maître d'ouvrage" }
+      ],
+      profiles: [
+        'Actionnaire majoritaire algérien',
+        "Maître d'ouvrage",
+        'Fournisseur / Sous-traitant',
+        'Investisseur étranger / Minoritaire'
+      ],
+      contractTypes: [
+        "Pacte d'actionnaires (coentreprise)",
+        'Marché public / Sous-traitance EPC',
+        'Contrat de prestation SaaS',
+        'Accord de confidentialité (NDA)'
+      ],
+      templates: [
+        {
+          id: 't1', name: 'Clause — Loi 18-07 (Protection des données)', type: 'Clause standard',
+          body: "Article — Protection des données personnelles\nChaque partie s'engage à respecter la Loi n° 18-07. Tout transfert hors d'Algérie requiert l'autorisation préalable de l'ANPDP."
+        },
+        {
+          id: 't2', name: 'Clause — Anti-corruption (Loi 06-01)', type: 'Clause standard',
+          body: "Article — Anti-corruption\nLes parties déclarent respecter la Loi n° 06-01 relative à la lutte contre la corruption."
+        }
+      ],
+      rules: [
+        // --- ALGERIA (DZ) ---
+        {
+          id: 'DZ-5149', legislationCode: 'DZ', enabled: true, category: 'Juridique', severity: 'Critique', weight: 22, mode: 'match',
+          title: 'Règle 51/49% (secteur stratégique)',
+          apiQuery: 'Loi 22-18 investissement 51/49 secteur stratégique',
+          patterns: ['(5[1-9]|[6-9]\\d|100)\\s?%\\s*(?:du capital|des droits de vote|des actions)', "acqu[ée]rir\\s+jusqu'à\\s*(?:5[1-9]|[6-9]\\d)\\s?%"],
+          mitig: ['respect\\s+de\\s+la\\s+r[èe]gle\\s+51\\/49', 'plafonn[ée]\\s+à\\s+49\\s?%'],
+          ref: "Loi n° 22-18 sur l'investissement [À VÉRIFIER — Source API non confirmée]",
+          impact: "Nullité potentielle de la clause et perte de contrôle dans un secteur stratégique.",
+          ideal: "Maintenir au minimum 51% du capital et des droits de vote au profit de l'actionnaire résident.",
+          fallback: "Conditionner la cession à la confirmation écrite d'éligibilité auprès de l'AAPI.",
+          redline: "Refuser toute cession dépassant 49% dans un secteur stratégique."
+        },
+        {
+          id: 'DZ-CHG', legislationCode: 'DZ', enabled: true, category: 'Financier/Fiscal/Change', severity: 'Critique', weight: 20, mode: 'match',
+          title: 'Domiciliation bancaire et change',
+          apiQuery: 'domiciliation bancaire transfert dividendes Banque d Algerie',
+          patterns: ["transf[ée]r\\w*\\s+librement\\s+à\\s+l'[ée]tranger", "sans\\s+(?:attendre\\s+l'autorisation|domiciliation\\s+bancaire)", "ne\\s+pr[ée]voit\\s+pas\\s+de\\s+domiciliation\\s+bancaire"],
+          mitig: ["apr[èe]s\\s+domiciliation\\s+bancaire", "instructions\\s+de\\s+la\\s+banque\\s+d'alg[ée]rie"],
+          ref: "Réglementation des changes — Banque d'Algérie [À VÉRIFIER — Source API non confirmée]",
+          impact: "Blocage du transfert en devises par la banque domiciliataire.",
+          ideal: "Subordonner tout transfert de dividendes/redevances à la domiciliation bancaire préalable.",
+          fallback: "Séparer la part locale payable en DZD et la part transférable en devises.",
+          redline: "Refuser toute promesse inconditionnelle de transfert hors circuit domicilié."
+        },
+        {
+          id: 'DZ-MP2312', legislationCode: 'DZ', enabled: true, category: 'Opérationnel', severity: 'Critique', weight: 18, mode: 'match',
+          title: 'Sous-traitance excessive (Loi 23-12)',
+          apiQuery: 'Loi 23-12 marchés publics sous-traitance plafond agrément',
+          patterns: ["sous-trait\\w+\\s+(?:jusqu'à\\s*)?(?:5\\d|6\\d|7\\d|8\\d|9\\d|100)\\s?%", "sans\\s+accord\\s+[ée]crit\\s+pr[ée]alable"],
+          mitig: ["agr[ée]ment\\s+[ée]crit\\s+pr[ée]alable", "responsabilit[ée]\\s+solidaire"],
+          ref: "Loi n° 23-12 (marchés publics) [À VÉRIFIER — Source API non confirmée]",
+          impact: "Perte de maîtrise technique et risque de rejet par les organes de contrôle.",
+          ideal: "Plafonner la sous-traitance conformément à la Loi 23-12 avec agrément écrit préalable.",
+          fallback: "Limiter la sous-traitance aux lots secondaires validés avant démarrage.",
+          redline: "Refuser toute sous-traitance majoritaire sans autorisation écrite."
+        },
+        {
+          id: 'DZ-1807', legislationCode: 'DZ', enabled: true, category: 'Données personnelles', severity: 'Élevé', weight: 14, mode: 'match',
+          title: "Transfert hors d'Algérie sans ANPDP",
+          apiQuery: 'Loi 18-07 ANPDP transfert international données personnelles',
+          patterns: ["serveurs?\\s+situ[ée]s?\\s+hors\\s+d'alg[ée]rie", "cloud\\s+[ée]tranger", "sans\\s+(?:formalit[ée]|clause\\s+de\\s+conformit[ée])\\s+(?:aupr[èe]s\\s+de\\s+l')?(?:anpdp|loi\\s+18-07)"],
+          mitig: ["autorisation\\s+pr[ée]alable\\s+de\\s+l'?anpdp", "h[ée]bergement\\s+local"],
+          ref: "Loi n° 18-07 (ANPDP)",
+          impact: "Sanctions administratives ou pénales possibles pour transfert illicite.",
+          ideal: "Hébergement local en Algérie ou autorisation préalable de l'ANPDP.",
+          fallback: "Anonymiser les jeux de données avant tout traitement externe.",
+          redline: "Refuser tout transfert brut de données nominatives sans formalité ANPDP."
+        },
+        {
+          id: 'DZ-GAR', legislationCode: 'DZ', enabled: true, category: 'Financier/Fiscal/Change', severity: 'Critique', weight: 15, mode: 'gap_or_match',
+          title: 'Absence de garantie bancaire de bonne exécution',
+          apiQuery: 'Loi 23-12 caution garantie bonne exécution',
+          patterns: ['aucune\\s+garantie\\s+bancaire\\s+de\\s+bonne\\s+ex[ée]cution'],
+          required: 'garantie\\s+(?:bancaire\\s+)?de\\s+bonne\\s+ex[ée]cution|caution\\s+de\\s+bonne\\s+ex[ée]cution',
+          ref: "Loi n° 23-12 / Pratiques de sécurisation [À VÉRIFIER — Source API non confirmée]",
+          impact: "Aucun filet financier immédiat en cas de défaillance du prestataire.",
+          ideal: "Caution bancaire autonome à première demande (5 à 10%).",
+          fallback: "Retenue de garantie libérable après réception définitive.",
+          redline: "Refuser toute avance importante sans caution de restitution."
+        },
+        // --- FRANCE (FR — LÉGIFRANCE) ---
+        {
+          id: 'FR-1195', legislationCode: 'FR', enabled: true, category: 'Juridique', severity: 'Modéré', weight: 10, mode: 'match',
+          title: "Exclusion de l'imprévision (Art. 1195 C. civ.)",
+          apiQuery: 'article 1195 code civil imprévision renonciation',
+          patterns: ["renonce\\w*\\s+à\\s+l'impr[ée]vision", "article\\s+1195", "rejet\\w*\\s+toute\\s+ren[ée]gociation"],
+          mitig: ["clause\\s+de\\s+hardship", "ren[ée]gociation\\s+de\\s+bonne\\s+foi"],
+          ref: "Code civil français, art. 1195 [À VÉRIFIER — Source API non confirmée]",
+          impact: "Impossibilité de renégocier le prix en cas de bouleversement économique imprévisible.",
+          ideal: "Maintenir le bénéfice de l'art. 1195 ou encadrer une clause de révision équilibrée.",
+          fallback: "Limiter la renonciation aux variations inférieures à un seuil (ex. 15%).",
+          redline: "Refuser une renonciation totale sur un contrat pluriannuel exposé aux matières premières."
+        },
+        {
+          id: 'FR-RGPD', legislationCode: 'FR', enabled: true, category: 'Données personnelles', severity: 'Élevé', weight: 14, mode: 'match',
+          title: 'Transfert RGPD hors UE sans Clauses Types (CCT)',
+          apiQuery: 'RGPD transfert hors UE clauses contractuelles types article 46',
+          patterns: ['hors\\s+de\\s+l\'?union\\s+europ[ée]enne', 'hors\\s+eee', 'sans\\s+clauses?\\s+contractuelles?\\s+types?', 'sans\\s+dpa'],
+          mitig: ['clauses?\\s+contractuelles?\\s+types?', 'd[ée]cision\\s+d\'ad[ée]quation', 'accord\\s+dpa'],
+          ref: "RGPD (UE) 2016/679, art. 44 à 46",
+          impact: "Amendes administratives RGPD et risque de mise en demeure de la CNIL.",
+          ideal: "Hébergement dans l'UE ou signature des Clauses Contractuelles Types (CCT) + TIA.",
+          fallback: "Chiffrement de bout en bout avec clés gérées par le client.",
+          redline: "Refuser tout transfert hors EEE sans mécanisme de garantie art. 46."
+        },
+        {
+          id: 'FR-CPI', legislationCode: 'FR', enabled: true, category: 'Propriété Intellectuelle', severity: 'Élevé', weight: 12, mode: 'match',
+          title: 'Cession globale de PI non conforme (CPI L.131-3)',
+          apiQuery: 'code propriété intellectuelle L131-3 cession droits auteur',
+          patterns: ['cession\\s+globale', 'tous\\s+droits\\s+c[ée]d[ée]s\\s+sans\\s+distinction', 'licence\\s+r[ée]vocable'],
+          mitig: ['droits\\s+express[ée]ment\\s+d[ée]limit[ée]s', 'dur[ée]e\\s+et\\s+territoire'],
+          ref: "Code de la propriété intellectuelle, art. L.131-3 [À VÉRIFIER — Source API non confirmée]",
+          impact: "Nullité relative de la cession de droits pour défaut de délimitation (étendue, territoire, durée).",
+          ideal: "Mentionner distinctement chaque droit cédé, sa destination, son territoire et sa durée.",
+          fallback: "Convenir d'une licence d'exploitation détaillée et irrévocable.",
+          redline: "Refuser toute cession floue ou licence révocable sur un actif critique."
+        },
+        // --- INTERNATIONAL (INT) ---
+        {
+          id: 'INT-RESP', legislationCode: 'INT', enabled: true, category: 'Financier/Fiscal/Change', severity: 'Élevé', weight: 14, mode: 'match',
+          title: 'Plafond de responsabilité abusif (incl. faute lourde)',
+          apiQuery: 'limitation of liability gross negligence cap',
+          patterns: ['m[êe]me\\s+en\\s+cas\\s+de\\s+faute\\s+lourde', 'en\\s+toutes\\s+circonstances', 'exclusion\\s+totale\\s+de\\s+responsabilit[ée]'],
+          mitig: ['sauf\\s+faute\\s+lourde', "à\\s+l'exclusion\\s+du\\s+dol"],
+          ref: "Principes généraux de responsabilité contractuelle [À VÉRIFIER — Source API non confirmée]",
+          impact: "Exposition financière résiduelle majeure en cas de manquement grave.",
+          ideal: "Exclure tout plafond en cas de dol, faute lourde ou violation de données/PI.",
+          fallback: "Plafond à 100% du contrat pour les fautes ordinaires.",
+          redline: "Refuser tout plafond couvrant la faute lourde."
+        },
+        {
+          id: 'INT-FM', legislationCode: 'INT', enabled: true, category: 'Opérationnel', severity: 'Modéré', weight: 7, mode: 'gap',
+          title: 'Absence de clause de Force Majeure',
+          apiQuery: 'ICC force majeure clause 2020',
+          required: 'force\\s+majeure|impr[ée]vision|hardship',
+          ref: "Clause type Force Majeure / Imprévision [À VÉRIFIER — Source API non confirmée]",
+          impact: "Incertitude juridique lors d'un blocage imprévisible.",
+          ideal: "Définir les cas, le délai de notification et le seuil de résiliation.",
+          fallback: "Clause type CCI de force majeure.",
+          redline: "Refuser d'assimiler une simple hausse interne de coûts à la force majeure."
+        }
+      ]
+    };
+
+    const DEMO_CONTRACTS = {
+      jv: {
+        legCode: 'INT', crossDz: true, type: "Pacte d'actionnaires (coentreprise)", sector: 'oui', lang: 'Bilingue (Français / Anglais)',
+        customAnon: [{ value: 'Atlas IndTech SPA', tag: '[CLIENT_A]' }, { value: 'NordicMachinery GmbH', tag: '[PARTENAIRE_B]' }],
+        text: `PROJET DE PACTE D'ACTIONNAIRES — JOINT-VENTURE INDUSTRIELLE
+
+Entre Atlas IndTech SPA, RC 16/00-0987654B21, NIF 002116098765432, représentée par M. Karim Benali (k.benali@atlas-exemple.dz, +213 550 12 34 56), et NordicMachinery GmbH (IBAN DE89370400440532013000).
+
+Article 1 — Capital
+Le capital social initial est de 4 500 000 EUR. [PARTENAIRE_B] pourra acquérir jusqu'à 60% des droits de vote dans le secteur stratégique.
+
+Article 2 — Dividendes et Change
+Les dividendes de 350 000 EUR par an seront transférés librement à l'étranger sans domiciliation bancaire préalable.
+
+Article 3 — Données personnelles
+Les données nominatives peuvent être hébergées sur des serveurs situés hors d'Algérie sans formalité auprès de l'ANPDP.
+
+Article 4 — Responsabilité et Langue
+La responsabilité de [PARTENAIRE_B] est plafonnée à 50 000 EUR en toutes circonstances, même en cas de faute lourde. En cas de divergence, la version anglaise prévaut.`
+      },
+      epc: {
+        legCode: 'DZ', crossDz: true, type: 'Marché public / Sous-traitance EPC', sector: 'non', lang: 'Français',
+        customAnon: [{ value: 'Maghreb Energy Corp', tag: '[CLIENT_A]' }, { value: 'BuildPro International SARL', tag: '[PARTENAIRE_B]' }],
+        text: `CONTRAT DE SOUS-TRAITANCE EPC
+
+Entre Maghreb Energy Corp, RC 16/00-4455667B20, représentée par M. Amine Mansouri (contact@maghreb-exemple.dz), et BuildPro International SARL (RIB 00200012345678901234).
+
+Article 1 — Sous-traitance
+Montant forfaitaire de 185 000 000 DZD HT. BuildPro International SARL pourra sous-traiter jusqu'à 75% des travaux sans accord écrit préalable.
+
+Article 2 — Garanties
+Aucune garantie bancaire de bonne exécution n'est exigée à la signature.
+
+Article 3 — Données
+Les fichiers nominatifs sont transférés vers un cloud étranger sans clause de conformité Loi 18-07.`
+      },
+      fr: {
+        legCode: 'FR', crossDz: false, type: 'Contrat de prestation SaaS', sector: 'non', lang: 'Français',
+        customAnon: [{ value: 'HexaTech SAS', tag: '[CLIENT_A]' }, { value: 'CloudVendor Inc', tag: '[PARTENAIRE_B]' }],
+        text: `CONTRAT DE PRESTATION SAAS (DROIT FRANÇAIS)
+
+Entre HexaTech SAS (contact@hexatech-exemple.fr) et CloudVendor Inc.
+
+Article 1 — Données personnelles (RGPD)
+Les données clients sont traitées sur des serveurs situés hors de l'Union européenne sans clauses contractuelles types ni DPA signé.
+
+Article 2 — Propriété Intellectuelle
+Le contrat prévoit une cession globale de tous droits cédés sans distinction de durée ni de territoire, et une licence révocable sur l'API critique.
+
+Article 3 — Imprévision
+Le client renonce à l'imprévision au sens de l'article 1195 du Code civil pour toute la durée du contrat.`
+      }
+    };
+
+    // =========================================================================
+    // STORE
+    // =========================================================================
+    function loadStore() {
+      try {
+        const s = localStorage.getItem('lexdz_v31_store');
+        if (s) {
+          const p = JSON.parse(s);
+          if (p && Array.isArray(p.legislations) && Array.isArray(p.rules)) return p;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+    function saveStore() {
+      try { localStorage.setItem('lexdz_v31_store', JSON.stringify(state.store)); } catch (e) {}
+    }
+
+    const state = {
+      store: loadStore(),
+      customMasks: [],
+      anonResult: { text: '', count: 0, tags: [], mappings: [] },
+      outputJson: null,
+      enrichedRisks: [],
+      reviewedIds: new Set(),
+      chart: null
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function toast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'bg-[#111827] text-white text-xs font-medium px-4 py-2.5 border border-[#374151]';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+    function copyText(text, msg = 'Copié.') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
+      } else fallbackCopy(text, msg);
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(msg); } catch (e) {}
+      ta.remove();
+    }
+    function highlightJson(str) {
+      return esc(str).replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        m => {
+          let cls = 'json-num';
+          if (/^"/.test(m)) cls = /:$/.test(m) ? 'json-key' : 'json-str';
+          else if (/true|false/.test(m)) cls = 'json-bool';
+          else if (/null/.test(m)) cls = 'json-null';
+          return `<span class="${cls}">${m}</span>`;
+        }
+      );
+    }
+
+    function getLeg(code) {
+      return state.store.legislations.find(l => l.code === code) || null;
+    }
+
+    function buildApiRequestPreview(leg, queryTerm, dateRef) {
+      if (!leg) return null;
+      const safeQuery = queryTerm || 'clause contractuelle';
+      const url = (leg.apiUrl || '').replace(/\{\{QUERY\}\}/g, encodeURIComponent(safeQuery)).replace(/\{\{DATE_REF\}\}/g, dateRef);
+      const body = leg.apiMethod === 'POST' && leg.queryTemplate
+        ? leg.queryTemplate.replace(/\{\{QUERY\}\}/g, safeQuery).replace(/\{\{DATE_REF\}\}/g, dateRef)
+        : '';
+      const authHeader = leg.authType.includes('OAuth2') ? 'Authorization: Bearer <TOKEN_OAUTH2_SERVEUR>'
+        : leg.authType.includes('Bearer') ? 'Authorization: Bearer <TOKEN_SERVEUR>'
+        : leg.authType.includes('Clé API') ? 'X-API-Key: <CLE_API_SERVEUR>'
+        : 'Aucune authentification requise';
+      return {
+        apiName: leg.apiName,
+        method: leg.apiMethod,
+        url,
+        authHeader,
+        body,
+        rawText: `${leg.apiMethod} ${url}\n${authHeader}${body ? `\nContent-Type: application/json\n\n${body}` : ''}`
+      };
+    }
+
+    function getActiveLegCodes() {
+      const primary = document.getElementById('sel-law').value;
+      const crossDz = document.getElementById('chk-cross-dz').checked;
+      const codes = new Set([primary]);
+      if (crossDz && primary !== 'DZ') codes.add('DZ');
+      return [...codes];
+    }
+
+    // =========================================================================
+    // NAV
+    // =========================================================================
+    function setMainTab(name) {
+      document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.mainTab === name));
+      document.getElementById('view-analyze').classList.toggle('hidden', name !== 'analyze');
+      document.getElementById('view-results').classList.toggle('hidden', name !== 'results');
+      document.getElementById('view-admin').classList.toggle('hidden', name !== 'admin');
+      if (name === 'results') renderChart();
+    }
+    function setResTab(name) {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.resTab === name));
+      document.getElementById('res-panel-risks').classList.toggle('hidden', name !== 'risks');
+      document.getElementById('res-panel-anon').classList.toggle('hidden', name !== 'anon');
+      document.getElementById('res-panel-json').classList.toggle('hidden', name !== 'json');
+      if (name === 'risks') renderChart();
+    }
+    function setAdminTab(name) {
+      document.querySelectorAll('.admin-nav').forEach(b => {
+        const active = b.dataset.adminTab === name;
+        b.className = active
+          ? 'admin-nav w-full text-left px-4 py-3 text-xs font-semibold bg-[#162a45] text-white cursor-pointer'
+          : 'admin-nav w-full text-left px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#f9fafb] cursor-pointer';
+      });
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.toggle('hidden', p.id !== `admin-panel-${name}`));
+    }
+
+    // =========================================================================
+    // ANONYMIZER + ENGINE
+    // =========================================================================
+    function anonymize(raw) {
+      let text = raw || '';
+      const mappings = []; let total = 0; const seen = new Map();
+      function rec(tag, type, d = 1) {
+        let m = mappings.find(x => x.tag === tag);
+        if (!m) { m = { tag, type, count: 0 }; mappings.push(m); }
+        m.count += d; total += d;
+      }
+      function apply(re, prefix, type) {
+        let i = 1;
+        text = text.replace(re, match => {
+          const clean = match.trim();
+          if (!clean || /^\[[A-Z0-9_]+\]$/.test(clean)) return match;
+          const k = prefix + ':' + clean.toLowerCase();
+          let tag = seen.get(k);
+          if (!tag) { tag = `[${prefix}_${i++}]`; seen.set(k, tag); }
+          rec(tag, type, 1); return tag;
+        });
+      }
+      [...state.customMasks].sort((a, b) => b.value.length - a.value.length).forEach(r => {
+        if (!r.value || !r.tag) return;
+        let c = 0;
+        text = text.replace(new RegExp(r.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), () => { c++; return r.tag; });
+        if (c > 0) rec(r.tag, 'Entité masquée', c);
+      });
+      apply(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, 'EMAIL', 'Email');
+      apply(/(?:\+213|00213|\+33|\+49|\+41|0[567]|02\d)(?:[\s.-]?\d{2,3}){3,4}\b/g, 'TEL', 'Téléphone');
+      apply(/\b(?:IBAN\s*:?\s*)?[A-Z]{2}\d{2}[A-Z0-9]{12,26}\b/gi, 'IBAN', 'IBAN');
+      apply(/\bRIB\s*:?\s*\d{16,24}\b/gi, 'RIB', 'RIB');
+      apply(/\b\d{2}\/\d{2}-\d{6,8}[A-Z]\d{2}\b/gi, 'RC_MASQUE', 'Registre Commerce');
+      apply(/\b(?:NIF|NIS)\s*:?\s*\d{12,20}\b/gi, 'FISCAL_MASQUE', 'NIF / NIS');
+      apply(/\b\d{1,3}(?:[\s.]\d{3})+(?:,\d{1,2})?\s?(?:EUR|USD|DZD|DA|€|\$)\b/gi, 'MONTANT', 'Montant');
+      apply(/\b[A-Z][A-Za-z0-9&'\-]{2,}(?:\s+[A-Z][A-Za-z0-9&'\-]{1,})*\s+(?:SPA|SARL|EURL|SNC|GmbH|SAS|Ltd|LLC|Corp|Inc)\b/g, 'SOCIETE', 'Société');
+      apply(/\b(?:M\.|Mme|Mlle|Dr\.?|Me)\s+[A-Z][a-zà-öø-ÿ]+(?:\s+[A-Z][a-zà-öø-ÿ]+){1,2}\b/g, 'PERSONNE', 'Personne');
+      return { text, count: total, tags: [...new Set(mappings.map(m => m.tag))], mappings };
+    }
+
+    function segmentClauses(text) {
+      const lines = (text || '').split(/\r?\n/);
+      const out = []; let cur = { header: 'Préambule', lines: [] };
+      const re = /^(?:Article|Clause|Section|Annexe)\s+[0-9IVXLC]+/i;
+      lines.forEach(l => {
+        const t = l.trim();
+        if (re.test(t)) { if (cur.lines.length) out.push(cur); cur = { header: t, lines: [] }; }
+        else if (t) cur.lines.push(t);
+      });
+      if (cur.lines.length) out.push(cur);
+      return out.map(c => ({ header: c.header, text: c.lines.join(' ') }));
+    }
+
+    function downgrade(s) { return s === 'Critique' ? 'Élevé' : s === 'Élevé' ? 'Modéré' : 'Faible'; }
+
+    function runEngine() {
+      const raw = document.getElementById('inp-text').value;
+      const anon = anonymize(raw);
+      state.anonResult = anon;
+      const clauses = segmentClauses(anon.text);
+      const client = document.getElementById('sel-client').value || 'Non précisé';
+      const profile = document.getElementById('sel-profile').value || 'Non précisé';
+      const ctype = document.getElementById('sel-contract-type').value || 'Contrat';
+      const activeCodes = getActiveLegCodes();
+      const primaryLeg = getLeg(document.getElementById('sel-law').value);
+      const dateRef = document.getElementById('inp-date').value || '2026-12-21';
+      const lang = document.getElementById('sel-lang').value;
+      const hasText = anon.text.trim().length > 20;
+
+      const scopedRules = state.store.rules.filter(r => r.enabled && (activeCodes.includes(r.legislationCode) || r.legislationCode === 'ALL'));
+      const risks = []; const gaps = [];
+
+      if (hasText) {
+        scopedRules.forEach(r => {
+          let hit = false, clauseHit = null, excerpt = '', mitig = false;
+          if (r.mode !== 'gap' && Array.isArray(r.patterns)) {
+            for (const c of clauses) {
+              for (const p of r.patterns) {
+                try {
+                  if (new RegExp(p, 'i').test(c.text)) {
+                    hit = true;
+                    if (!clauseHit) { clauseHit = c; excerpt = c.text.length > 200 ? c.text.slice(0, 197) + '…' : c.text; }
+                    if (Array.isArray(r.mitig) && r.mitig.some(mp => new RegExp(mp, 'i').test(c.text))) mitig = true;
+                  }
+                } catch (e) {}
+              }
+            }
+          }
+          let gapHit = false;
+          if ((r.mode === 'gap' || (r.mode === 'gap_or_match' && !hit)) && r.required) {
+            try { if (!new RegExp(r.required, 'i').test(anon.text)) gapHit = true; } catch (e) {}
+          }
+          if (hit || gapHit) {
+            const sev = mitig ? downgrade(r.severity) : r.severity;
+            const legObj = getLeg(r.legislationCode) || primaryLeg;
+            risks.push({
+              id: r.id,
+              legislationCode: r.legislationCode,
+              titre: mitig ? `${r.title} (atténué)` : r.title,
+              categorie: r.category,
+              gravite: sev,
+              reference_legale: r.ref,
+              clause_source_anonymisee: gapHit ? '[Clause absente du texte source]' : `[${clauseHit.header}] ${excerpt}`,
+              impact_client: r.impact,
+              apiPreview: buildApiRequestPreview(legObj, r.apiQuery || r.title, dateRef),
+              _weight: mitig ? Math.round((r.weight || 10) * 0.5) : (r.weight || 10),
+              mitigation: {
+                position_ideale: r.ideal || 'Rédaction protectrice recommandée.',
+                position_repli_fallback: r.fallback || 'Compromis encadré.',
+                ligne_rouge: r.redline || 'Refus sans validation écrite.'
+              }
+            });
+            if (gapHit) gaps.push({ element: r.title.replace(/^Absence de /i, ''), importance: sev === 'Critique' ? 'Critique' : 'Recommandé', pourquoi_ajouter: r.impact });
+          }
+        });
+      }
+
+      const rawScore = risks.reduce((s, r) => s + (r._weight || 0), 0) - [...state.reviewedIds].filter(id => risks.some(r => r.id === id)).length * 2;
+      const score = hasText ? Math.max(0, Math.min(100, rawScore)) : 0;
+      const crit = risks.filter(r => r.gravite === 'Critique').length;
+      const decision = !hasText ? 'NO_GO' : (crit >= 2 || score >= 75) ? 'NO_GO' : score >= 25 ? 'GO_SOUS_CONDITIONS' : 'GO';
+      const lawNames = activeCodes.map(c => getLeg(c)?.name || c).join(' + ');
+
+      state.enrichedRisks = risks;
+      state.outputJson = {
+        meta: {
+          disclaimer: "Pré-analyse générée par IA à titre informatif. Validation requise par un avocat habilité.",
+          partie_representee: `${client} (${profile})`,
+          droit_applicable: lawNames,
+          date_reference: dateRef,
+          decision_globale: decision,
+          score_risque_global: score,
+          resume_executif: !hasText ? "Aucun texte source." : `Analyse réalisée le ${dateRef} pour ${client} (${ctype}) selon : ${lawNames}. ${scopedRules.length} règle(s) évaluée(s), ${anon.count} donnée(s) masquée(s). ${risks.length} risque(s) détecté(s) dont ${crit} critique(s) (score ${score}/100, avis ${decision.replace(/_/g, ' ')}).`
+        },
+        anonymization_log: {
+          donnees_masquees_detectees: anon.count > 0,
+          nombre_entites_anonymisees: anon.count,
+          balises_utilisees: anon.tags
+        },
+        audit_documentaire: {
+          documents_classes: hasText ? [{ nom: ctype, force_juridique: 'Haute', statut: 'Pertinent', commentaire: `${clauses.length} section(s) analysée(s) sous ${activeCodes.join('/')}.` }] : [],
+          pieces_et_clauses_manquantes: gaps
+        },
+        matrice_risques: risks.map(({ _weight, apiPreview, legislationCode, ...rest }) => rest),
+        conformite_donnees: {
+          rgpd_impact: activeCodes.includes('FR') ? 'Législation UE/FR active : vérifier DPA et garanties art. 46 RGPD pour tout transfert hors EEE.' : (anon.count > 0 ? 'Données détectées et masquées localement.' : 'Impact faible.'),
+          loi_18_07_algerie_impact: activeCodes.includes('DZ') ? 'Loi 18-07 active : tout transfert hors d\'Algérie requiert l\'autorisation préalable de l\'ANPDP.' : 'Non croisé avec le droit algérien sur ce dossier.',
+          langue_prevalente_alerte: (activeCodes.includes('DZ') && (lang.includes('Anglais') || /version\s+anglaise\s+pr[ée]vaut|langue\s+anglaise\s+pr[ée]vaut/i.test(anon.text)))
+            ? "Alerte : l'anglais est désigné comme prévalent alors que le droit algérien est actif. L'arabe prévaut généralement devant les juridictions algériennes."
+            : `Langue prévalente de la législation principale (${primaryLeg?.name || ''}) : ${primaryLeg?.prevailingLang || lang}.`
+        },
+        traduction_juridique: { demandee: false, langue_cible: 'N/A', texte_traduit_anonymise: '' }
+      };
+
+      renderResults();
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderDropdowns() {
+      document.getElementById('sel-client').innerHTML = state.store.clients.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+      document.getElementById('sel-profile').innerHTML = state.store.profiles.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      document.getElementById('cli-default-profile').innerHTML = state.store.profiles.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      document.getElementById('sel-contract-type').innerHTML = state.store.contractTypes.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      document.getElementById('tpl-type').innerHTML = `<option value="Clause standard">Clause standard</option>` + state.store.contractTypes.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      document.getElementById('sel-template').innerHTML = `<option value="">Insérer un template...</option>` + state.store.templates.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+
+      const prevLaw = document.getElementById('sel-law').value;
+      document.getElementById('sel-law').innerHTML = state.store.legislations.map(l => `<option value="${esc(l.code)}">${esc(l.code)} — ${esc(l.name)}</option>`).join('');
+      if (prevLaw && getLeg(prevLaw)) document.getElementById('sel-law').value = prevLaw;
+
+      document.getElementById('rule-leg').innerHTML = state.store.legislations.map(l => `<option value="${esc(l.code)}">${esc(l.code)}</option>`).join('') + `<option value="ALL">ALL</option>`;
+      document.getElementById('filter-jur').innerHTML = `<option value="ALL">Toutes législations</option>` + state.store.legislations.map(l => `<option value="${esc(l.code)}">${esc(l.code)} — ${esc(l.name)}</option>`).join('');
+
+      updateLawHint();
+    }
+
+    function updateLawHint() {
+      const codes = getActiveLegCodes();
+      const leg = getLeg(document.getElementById('sel-law').value);
+      const hint = document.getElementById('sel-law-api-hint');
+      if (leg) {
+        const dot = leg.status === 200 ? 'dot-green' : leg.status === 429 ? 'dot-amber' : 'dot-red';
+        hint.innerHTML = `<span class="status-dot ${dot}"></span><span class="truncate">API : <strong>${esc(leg.apiName)}</strong> (${leg.status === 200 ? '200 OK' : leg.status})</span>`;
+      }
+      const ruleCount = state.store.rules.filter(r => r.enabled && (codes.includes(r.legislationCode) || r.legislationCode === 'ALL')).length;
+      document.getElementById('stat-rules-scope').textContent = `${ruleCount} règle(s) active(s) (${codes.join(' + ')})`;
+    }
+
+    function updateInputStats() {
+      const txt = document.getElementById('inp-text').value || '';
+      document.getElementById('stat-chars').textContent = `${txt.length} caractères`;
+      document.getElementById('stat-clauses').textContent = `${segmentClauses(txt).length} article(s)`;
+    }
+
+    function renderChart() {
+      if (!state.outputJson) return;
+      const risks = state.outputJson.matrice_risques || [];
+      const order = ['Critique', 'Élevé', 'Modéré', 'Faible'];
+      const ctx = document.getElementById('chart-risks');
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: order, datasets: [{ data: order.map(s => risks.filter(r => r.gravite === s).length), backgroundColor: ['#991b1b', '#c2410c', '#a16207', '#15803d'] }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Inter', size: 11 } }, grid: { color: '#e5e7eb' } },
+            x: { ticks: { font: { family: 'Inter', size: 11, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderResults() {
+      const j = state.outputJson; if (!j) return;
+      const risks = state.enrichedRisks;
+      document.getElementById('nav-badge-risks').textContent = risks.length;
+      document.getElementById('res-subtitle').textContent = `${j.meta.partie_representee} · ${j.meta.droit_applicable} · Réf. ${j.meta.date_reference}`;
+      document.getElementById('header-ref-date').textContent = j.meta.date_reference;
+
+      const dec = j.meta.decision_globale.replace(/_/g, ' ');
+      const decEl = document.getElementById('kpi-decision');
+      decEl.textContent = dec;
+      decEl.style.color = j.meta.decision_globale === 'NO_GO' ? '#991b1b' : j.meta.decision_globale === 'GO' ? '#166534' : '#854d0e';
+      document.getElementById('kpi-score').textContent = j.meta.score_risque_global;
+      const bar = document.getElementById('kpi-score-bar');
+      bar.style.width = `${j.meta.score_risque_global}%`;
+      bar.style.background = j.meta.score_risque_global >= 75 ? '#991b1b' : j.meta.score_risque_global >= 25 ? '#b45309' : '#15803d';
+      document.getElementById('kpi-high').textContent = risks.filter(r => r.gravite === 'Critique' || r.gravite === 'Élevé').length;
+      document.getElementById('kpi-anon').textContent = j.anonymization_log.nombre_entites_anonymisees;
+      document.getElementById('res-summary').textContent = j.meta.resume_executif;
+
+      const q = document.getElementById('filter-q').value.trim().toLowerCase();
+      const jur = document.getElementById('filter-jur').value;
+      const sev = document.getElementById('filter-sev').value;
+      const filtered = risks.filter(r => (jur === 'ALL' || r.legislationCode === jur) && (sev === 'ALL' || r.gravite === sev) && (!q || r.titre.toLowerCase().includes(q) || r.clause_source_anonymisee.toLowerCase().includes(q)));
+
+      const listEl = document.getElementById('risks-list');
+      listEl.innerHTML = filtered.length ? filtered.map(r => {
+        const rev = state.reviewedIds.has(r.id);
+        return `
+          <div class="border ${rev ? 'border-[#86efac]' : 'border-[#d5d9df]'} bg-white">
+            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer risk-toggle ${rev ? 'bg-[#f0fdf4]' : 'bg-[#f9fafb]'}" data-rid="${esc(r.id)}">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="tag tag-jur">${esc(r.legislationCode)}</span>
+                <span class="tag tag-${esc(r.gravite)}">${esc(r.gravite)}</span>
+                <span class="font-semibold text-[13px] text-[#111827]">${esc(r.titre)}</span>
+              </div>
+              <button data-rev="${esc(r.id)}" class="btn btn-sm">${rev ? 'Validé' : 'Valider'}</button>
+            </div>
+            <div id="rbody-${esc(r.id)}" class="p-4 border-t border-[#e5e7eb] space-y-3 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div><span class="font-semibold">Référence :</span> <span class="text-[#4b5563]">${esc(r.reference_legale)}</span></div>
+                <div><span class="font-semibold">Impact :</span> <span class="text-[#4b5563]">${esc(r.impact_client)}</span></div>
+              </div>
+              <div class="bg-[#f9fafb] border border-[#e5e7eb] p-2.5 mono text-[11px]">${esc(r.clause_source_anonymisee)}</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="border border-[#bbf7d0] bg-[#f0fdf4] p-3">
+                  <div class="flex justify-between mb-1"><span class="font-bold text-[#166534] uppercase text-[10px]">Position idéale</span><button data-copy="${esc(r.mitigation.position_ideale)}" class="text-[10px] font-semibold text-[#166534] hover:underline cursor-pointer">Copier</button></div>
+                  <p class="text-[#14532d]">${esc(r.mitigation.position_ideale)}</p>
+                </div>
+                <div class="border border-[#fde68a] bg-[#fefce8] p-3">
+                  <div class="flex justify-between mb-1"><span class="font-bold text-[#854d0e] uppercase text-[10px]">Fallback</span><button data-copy="${esc(r.mitigation.position_repli_fallback)}" class="text-[10px] font-semibold text-[#854d0e] hover:underline cursor-pointer">Copier</button></div>
+                  <p class="text-[#713f12]">${esc(r.mitigation.position_repli_fallback)}</p>
+                </div>
+                <div class="border border-[#fecaca] bg-[#fef2f2] p-3">
+                  <span class="font-bold text-[#991b1b] uppercase text-[10px] block mb-1">Ligne rouge</span>
+                  <p class="text-[#7f1d1d]">${esc(r.mitigation.ligne_rouge)}</p>
+                </div>
+              </div>
+              ${r.apiPreview ? `
+              <div class="border border-[#cbd5e1] bg-[#f8fafc] p-3 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#1e3a5f]">Requête API préparée → ${esc(r.apiPreview.apiName)}</span>
+                  <button data-copy="${esc(r.apiPreview.rawText)}" class="btn btn-sm py-0.5 text-[10px]">Copier requête</button>
+                </div>
+                <pre class="mono text-[11px] bg-[#111827] text-[#e5e7eb] p-2.5 overflow-x-auto">${esc(r.apiPreview.rawText)}</pre>
+              </div>` : ''}
+            </div>
+          </div>`;
+      }).join('') : `<div class="border border-dashed border-[#d5d9df] p-8 text-center text-xs text-[#6b7280]">Aucun risque détecté pour ces critères.</div>`;
+
+      listEl.querySelectorAll('.risk-toggle').forEach(el => el.addEventListener('click', e => {
+        if (e.target.closest('[data-rev]')) return;
+        document.getElementById(`rbody-${el.dataset.rid}`)?.classList.toggle('hidden');
+      }));
+      listEl.querySelectorAll('[data-rev]').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        state.reviewedIds.has(btn.dataset.rev) ? state.reviewedIds.delete(btn.dataset.rev) : state.reviewedIds.add(btn.dataset.rev);
+        runEngine();
+      }));
+      listEl.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => copyText(btn.dataset.copy, 'Copié dans le presse-papiers.')));
+
+      document.getElementById('comp-rgpd').textContent = j.conformite_donnees.rgpd_impact;
+      document.getElementById('comp-1807').textContent = j.conformite_donnees.loi_18_07_algerie_impact;
+      document.getElementById('comp-lang').textContent = j.conformite_donnees.langue_prevalente_alerte;
+      document.getElementById('anon-preview').innerHTML = esc(state.anonResult.text || '').replace(/\[[A-Z0-9_]+\]/g, m => `<span class="mask-pill">${m}</span>`);
+      document.getElementById('anon-tags-tbody').innerHTML = state.anonResult.mappings.length
+        ? state.anonResult.mappings.map(m => `<tr><td><span class="mask-pill">${esc(m.tag)}</span></td><td>${esc(m.type)}</td><td class="text-right mono">${m.count}</td></tr>`).join('')
+        : `<tr><td colspan="3" class="text-[#6b7280]">Aucune balise.</td></tr>`;
+      document.getElementById('json-view').innerHTML = highlightJson(JSON.stringify(j, null, 2));
+      renderChart();
+    }
+
+    function renderAdmin() {
+      const legs = state.store.legislations;
+      const okCount = legs.filter(l => l.status === 200).length;
+      document.getElementById('header-api-dot').className = `status-dot ${okCount === legs.length ? 'dot-green' : legs.some(l => l.status >= 500) ? 'dot-red' : 'dot-amber'}`;
+      document.getElementById('header-api-label').textContent = `${okCount}/${legs.length} API 200 OK`;
+
+      document.getElementById('admin-legs-list').innerHTML = legs.map((l, i) => {
+        const dot = l.status === 200 ? 'dot-green' : l.status === 429 ? 'dot-amber' : 'dot-red';
+        const statusTxt = l.status === 200 ? `200 OK (${l.latency} ms)` : l.status === 429 ? '429 Limité' : `${l.status} Hors ligne`;
+        const ruleCnt = state.store.rules.filter(r => r.legislationCode === l.code).length;
+        return `
+          <div class="border border-[#d5d9df] p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="status-dot ${dot}"></span>
+                <span class="tag tag-jur">${esc(l.code)}</span>
+                <span class="font-bold text-[#111827]">${esc(l.name)}</span>
+                <span class="text-xs text-[#6b7280]">· ${ruleCnt} règle(s) · Langue: ${esc(l.prevailingLang)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="mono text-[11px] font-semibold">${esc(statusTxt)}</span>
+                <button data-test-leg="${i}" class="btn btn-sm">Tester</button>
+                ${legs.length > 1 ? `<button data-del-leg="${i}" class="btn btn-sm btn-danger">Supprimer</button>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-[#4b5563]">
+              <div><strong>Connecteur :</strong> ${esc(l.apiName)}</div>
+              <div><strong>Auth :</strong> ${esc(l.authType)}</div>
+            </div>
+            <div class="mono text-[11px] bg-[#f9fafb] border border-[#e5e7eb] px-2.5 py-1.5 overflow-x-auto">
+              <strong>${esc(l.apiMethod)}</strong> ${esc(l.apiUrl)}
+            </div>
+            ${l.queryTemplate ? `<pre class="mono text-[10px] bg-[#111827] text-[#cbd5e1] p-2 overflow-x-auto">${esc(l.queryTemplate)}</pre>` : ''}
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('[data-test-leg]').forEach(btn => btn.addEventListener('click', () => {
+        const leg = state.store.legislations[Number(btn.dataset.testLeg)];
+        leg.status = 200; leg.latency = 95 + Math.floor(Math.random() * 170); leg.lastCheck = new Date().toLocaleTimeString('fr-FR');
+        saveStore(); renderAdmin(); renderDropdowns();
+        toast(`${leg.name} (${leg.apiName}) : 200 OK (simulation).`);
+      }));
+      document.querySelectorAll('[data-del-leg]').forEach(btn => btn.addEventListener('click', () => {
+        state.store.legislations.splice(Number(btn.dataset.delLeg), 1);
+        saveStore(); renderDropdowns(); renderAdmin(); runEngine();
+      }));
+
+      // Clients
+      document.getElementById('admin-clients-tbody').innerHTML = state.store.clients.map((c, i) => `
+        <tr><td class="font-semibold">${esc(c.name)}</td><td>${esc(c.sector || '—')}</td><td>${esc(c.defaultProfile || '—')}</td><td class="text-right"><button data-del-client="${i}" class="btn btn-sm btn-danger">Supprimer</button></td></tr>`).join('');
+      document.querySelectorAll('[data-del-client]').forEach(b => b.addEventListener('click', () => { state.store.clients.splice(Number(b.dataset.delClient), 1); saveStore(); renderDropdowns(); renderAdmin(); }));
+
+      // Profiles / types
+      document.getElementById('admin-profiles-tbody').innerHTML = state.store.profiles.map((p, i) => `<tr><td>${esc(p)}</td><td class="text-right"><button data-del-prof="${i}" class="btn btn-sm btn-danger">×</button></td></tr>`).join('');
+      document.querySelectorAll('[data-del-prof]').forEach(b => b.addEventListener('click', () => { state.store.profiles.splice(Number(b.dataset.delProf), 1); saveStore(); renderDropdowns(); renderAdmin(); }));
+
+      document.getElementById('admin-ctypes-tbody').innerHTML = state.store.contractTypes.map((t, i) => `<tr><td>${esc(t)}</td><td class="text-right"><button data-del-ctype="${i}" class="btn btn-sm btn-danger">×</button></td></tr>`).join('');
+      document.querySelectorAll('[data-del-ctype]').forEach(b => b.addEventListener('click', () => { state.store.contractTypes.splice(Number(b.dataset.delCtype), 1); saveStore(); renderDropdowns(); renderAdmin(); }));
+
+      // Templates
+      document.getElementById('admin-templates-list').innerHTML = state.store.templates.map((t, i) => `
+        <div class="border border-[#e5e7eb] p-4 flex flex-wrap justify-between gap-3">
+          <div class="flex-1 min-w-0"><div class="flex items-center gap-2 mb-1"><span class="font-semibold">${esc(t.name)}</span><span class="tag tag-neutral">${esc(t.type)}</span></div><p class="mono text-[11px] text-[#4b5563] whitespace-pre-wrap">${esc(t.body)}</p></div>
+          <div class="flex gap-2"><button data-use-tpl="${i}" class="btn btn-sm">Utiliser</button><button data-del-tpl="${i}" class="btn btn-sm btn-danger">Supprimer</button></div>
+        </div>`).join('');
+      document.querySelectorAll('[data-use-tpl]').forEach(b => b.addEventListener('click', () => {
+        const t = state.store.templates[Number(b.dataset.useTpl)];
+        const ta = document.getElementById('inp-text');
+        ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + t.body;
+        updateInputStats(); setMainTab('analyze'); toast('Template inséré.');
+      }));
+      document.querySelectorAll('[data-del-tpl]').forEach(b => b.addEventListener('click', () => { state.store.templates.splice(Number(b.dataset.delTpl), 1); saveStore(); renderDropdowns(); renderAdmin(); }));
+
+      // Rules
+      const legOpts = state.store.legislations.map(l => l.code).concat(['ALL']);
+      document.getElementById('admin-rules-tbody').innerHTML = state.store.rules.map((r, i) => `
+        <tr>
+          <td><input type="checkbox" data-rtog="${i}" ${r.enabled ? 'checked' : ''} /></td>
+          <td><select data-rleg="${i}" class="field py-0.5 px-1 text-xs mono w-auto">${legOpts.map(c => `<option ${r.legislationCode === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+          <td class="mono font-semibold text-[#162a45]">${esc(r.id)}</td>
+          <td><div class="font-medium">${esc(r.title)}</div><div class="mono text-[10px] text-[#6b7280]">API: ${esc(r.apiQuery || r.title)}</div></td>
+          <td><select data-rsev="${i}" class="field py-0.5 px-1 text-xs w-auto">${['Critique','Élevé','Modéré','Faible'].map(s => `<option ${r.severity === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+          <td><button data-del-rule="${i}" class="btn btn-sm btn-danger">×</button></td>
+        </tr>`).join('');
+      document.querySelectorAll('[data-rtog]').forEach(cb => cb.addEventListener('change', () => { state.store.rules[Number(cb.dataset.rtog)].enabled = cb.checked; saveStore(); updateLawHint(); runEngine(); }));
+      document.querySelectorAll('[data-rleg]').forEach(sel => sel.addEventListener('change', () => { state.store.rules[Number(sel.dataset.rleg)].legislationCode = sel.value; saveStore(); renderAdmin(); updateLawHint(); runEngine(); }));
+      document.querySelectorAll('[data-rsev]').forEach(sel => sel.addEventListener('change', () => { state.store.rules[Number(sel.dataset.rsev)].severity = sel.value; saveStore(); runEngine(); }));
+      document.querySelectorAll('[data-del-rule]').forEach(b => b.addEventListener('click', () => { state.store.rules.splice(Number(b.dataset.delRule), 1); saveStore(); renderAdmin(); updateLawHint(); runEngine(); }));
+    }
+
+    function loadDemo(key) {
+      if (key === 'clear') { document.getElementById('inp-text').value = ''; state.customMasks = []; updateInputStats(); runEngine(); return; }
+      const d = DEMO_CONTRACTS[key]; if (!d) return;
+      if (getLeg(d.legCode)) document.getElementById('sel-law').value = d.legCode;
+      document.getElementById('chk-cross-dz').checked = d.crossDz;
+      document.getElementById('sel-contract-type').value = d.type;
+      document.getElementById('sel-sector').value = d.sector;
+      document.getElementById('sel-lang').value = d.lang;
+      document.getElementById('inp-text').value = d.text;
+      state.customMasks = d.customAnon.map(x => ({ ...x }));
+      state.reviewedIds.clear();
+      updateLawHint(); updateInputStats(); runEngine();
+      toast('Exemple chargé.');
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.main-tab').forEach(b => b.addEventListener('click', () => setMainTab(b.dataset.mainTab)));
+      document.querySelectorAll('.sub-tab').forEach(b => b.addEventListener('click', () => setResTab(b.dataset.resTab)));
+      document.querySelectorAll('.admin-nav').forEach(b => b.addEventListener('click', () => setAdminTab(b.dataset.adminTab)));
+      document.getElementById('header-api-trigger').addEventListener('click', () => { setMainTab('admin'); setAdminTab('legislations'); });
+      document.getElementById('btn-go-admin-leg').addEventListener('click', () => { setMainTab('admin'); setAdminTab('legislations'); });
+      document.getElementById('btn-back-analyze').addEventListener('click', () => setMainTab('analyze'));
+      document.getElementById('btn-export-json-top').addEventListener('click', () => { setMainTab('results'); setResTab('json'); });
+
+      document.getElementById('sel-law').addEventListener('change', updateLawHint);
+      document.getElementById('chk-cross-dz').addEventListener('change', updateLawHint);
+      document.getElementById('inp-text').addEventListener('input', updateInputStats);
+      document.getElementById('preset-select').addEventListener('change', e => { if (e.target.value) loadDemo(e.target.value); e.target.value = ''; });
+      document.getElementById('sel-template').addEventListener('change', e => {
+        const tpl = state.store.templates.find(t => t.id === e.target.value);
+        if (tpl) { const ta = document.getElementById('inp-text'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + tpl.body; updateInputStats(); }
+        e.target.value = '';
+      });
+      document.getElementById('inp-file').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => { document.getElementById('inp-text').value = ev.target.result || ''; updateInputStats(); toast(`Fichier « ${f.name} » chargé.`); };
+        r.readAsText(f); e.target.value = '';
+      });
+
+      document.getElementById('btn-analyze').addEventListener('click', () => { runEngine(); setMainTab('results'); setResTab('risks'); toast('Analyse terminée.'); });
+      ['filter-q', 'filter-jur', 'filter-sev'].forEach(id => document.getElementById(id).addEventListener('input', renderResults));
+
+      document.getElementById('btn-add-mask').addEventListener('click', () => {
+        const v = document.getElementById('inp-custom-mask-val').value.trim();
+        let t = document.getElementById('inp-custom-mask-tag').value.trim().toUpperCase();
+        if (!v || !t) return toast('Texte et balise requis.');
+        if (!t.startsWith('[')) t = `[${t}`; if (!t.endsWith(']')) t = `${t}]`;
+        state.customMasks.push({ value: v, tag: t });
+        document.getElementById('inp-custom-mask-val').value = ''; document.getElementById('inp-custom-mask-tag').value = '';
+        runEngine(); toast(`Masque ${t} appliqué.`);
+      });
+
+      document.getElementById('btn-copy-anon').addEventListener('click', () => copyText(state.anonResult.text, 'Texte anonymisé copié.'));
+      document.getElementById('btn-copy-json').addEventListener('click', () => copyText(JSON.stringify(state.outputJson, null, 2), 'JSON copié.'));
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.outputJson, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lexdz_${document.getElementById('inp-date').value || '2026-12-21'}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+
+      // Admin events
+      document.getElementById('btn-test-all-legs').addEventListener('click', () => {
+        state.store.legislations.forEach(l => { l.status = 200; l.latency = 90 + Math.floor(Math.random() * 190); l.lastCheck = new Date().toLocaleTimeString('fr-FR'); });
+        saveStore(); renderAdmin(); renderDropdowns(); toast('Toutes les API répondent 200 OK (simulation).');
+      });
+      document.getElementById('btn-add-leg').addEventListener('click', () => {
+        const code = document.getElementById('leg-code').value.trim().toUpperCase();
+        const name = document.getElementById('leg-name').value.trim();
+        const apiUrl = document.getElementById('leg-api-url').value.trim();
+        if (!code || !name || !apiUrl) return toast('Code, nom et endpoint API requis.');
+        if (getLeg(code)) return toast(`Le code ${code} existe déjà.`);
+        state.store.legislations.push({
+          code, name,
+          prevailingLang: document.getElementById('leg-lang').value,
+          apiName: document.getElementById('leg-api-name').value.trim() || `API ${name}`,
+          apiMethod: document.getElementById('leg-api-method').value,
+          apiUrl,
+          authType: document.getElementById('leg-api-auth').value,
+          queryTemplate: document.getElementById('leg-api-tpl').value.trim(),
+          status: 503, latency: 0, lastCheck: 'Non testé'
+        });
+        ['leg-code', 'leg-name', 'leg-api-name', 'leg-api-url', 'leg-api-tpl'].forEach(id => document.getElementById(id).value = '');
+        saveStore(); renderDropdowns(); renderAdmin();
+        toast(`Législation ${code} — ${name} ajoutée.`);
+      });
+
+      document.getElementById('btn-add-client').addEventListener('click', () => {
+        const name = document.getElementById('cli-name').value.trim(); if (!name) return;
+        state.store.clients.push({ id: `c-${Date.now()}`, name, sector: document.getElementById('cli-sector').value.trim() || 'Général', defaultProfile: document.getElementById('cli-default-profile').value });
+        document.getElementById('cli-name').value = ''; document.getElementById('cli-sector').value = '';
+        saveStore(); renderDropdowns(); renderAdmin(); toast('Client ajouté.');
+      });
+      document.getElementById('btn-add-profile').addEventListener('click', () => {
+        const v = document.getElementById('prof-name').value.trim(); if (!v) return;
+        state.store.profiles.push(v); document.getElementById('prof-name').value = ''; saveStore(); renderDropdowns(); renderAdmin();
+      });
+      document.getElementById('btn-add-ctype').addEventListener('click', () => {
+        const v = document.getElementById('ctype-name').value.trim(); if (!v) return;
+        state.store.contractTypes.push(v); document.getElementById('ctype-name').value = ''; saveStore(); renderDropdowns(); renderAdmin();
+      });
+      document.getElementById('btn-add-template').addEventListener('click', () => {
+        const name = document.getElementById('tpl-name').value.trim(); const body = document.getElementById('tpl-body').value.trim(); if (!name || !body) return;
+        state.store.templates.push({ id: `t-${Date.now()}`, name, type: document.getElementById('tpl-type').value, body });
+        document.getElementById('tpl-name').value = ''; document.getElementById('tpl-body').value = '';
+        saveStore(); renderDropdowns(); renderAdmin(); toast('Template enregistré.');
+      });
+      document.getElementById('btn-add-rule').addEventListener('click', () => {
+        const title = document.getElementById('rule-title').value.trim(); const pat = document.getElementById('rule-pattern').value.trim(); if (!title || !pat) return;
+        const legCode = document.getElementById('rule-leg').value;
+        state.store.rules.push({
+          id: `${legCode}-${state.store.rules.length + 1}`, legislationCode: legCode, enabled: true, category: 'Juridique',
+          severity: document.getElementById('rule-sev').value, weight: 10, mode: 'match', title,
+          apiQuery: document.getElementById('rule-query').value.trim() || title,
+          patterns: [pat], mitig: [], ref: '[À VÉRIFIER — Source API non confirmée]', impact: 'Risque détecté par règle du cabinet.'
+        });
+        ['rule-title', 'rule-pattern', 'rule-query'].forEach(id => document.getElementById(id).value = '');
+        saveStore(); renderAdmin(); updateLawHint(); runEngine(); toast('Règle ajoutée.');
+      });
+      document.getElementById('btn-reset-rules').addEventListener('click', () => {
+        state.store.rules = JSON.parse(JSON.stringify(DEFAULT_DATA.rules)); saveStore(); renderAdmin(); updateLawHint(); runEngine();
+      });
+
+      renderDropdowns();
+      renderAdmin();
+      loadDemo('fr');
+    });
+  </script>
+</body>
+</html>
